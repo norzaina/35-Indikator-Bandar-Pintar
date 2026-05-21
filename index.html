@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indikator Bandar Pintar Tahap 2</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f7fa;color:#1a1a2e;min-height:100vh}
+.app{max-width:1100px;margin:0 auto;padding:1.5rem}
+.header{background:linear-gradient(135deg,#0C447C 0%,#185FA5 60%,#1D9E75 100%);border-radius:14px;padding:1.75rem;margin-bottom:1.5rem;color:#fff;box-shadow:0 4px 20px rgba(24,95,165,0.25)}
+.header h1{font-size:26px;font-weight:600;margin-bottom:4px;letter-spacing:-0.3px}
+.header p{font-size:14px;opacity:0.85}
+.header-row{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.badge-count{background:rgba(255,255,255,0.22);border-radius:20px;padding:4px 14px;font-size:12px;display:inline-block;margin-top:10px;border:1px solid rgba(255,255,255,0.3)}
+.ver{text-align:right}
+.ver .vlbl{font-size:11px;opacity:0.75;margin-bottom:2px}
+.ver .vnum{font-size:22px;font-weight:600}
+.search-bar{position:relative;margin-bottom:1rem}
+.search-bar input{width:100%;padding:11px 14px 11px 40px;border:1px solid #e2e8f0;border-radius:10px;font-size:14px;background:#fff;color:#1a1a2e;outline:none;transition:border-color 0.15s;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+.search-bar input:focus{border-color:#185FA5}
+.search-bar i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8;font-size:18px}
+.filter-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:1.25rem}
+.filter-tab{padding:6px 14px;border:1px solid #e2e8f0;border-radius:20px;font-size:12px;cursor:pointer;background:#fff;color:#64748b;transition:all 0.15s;white-space:nowrap;user-select:none}
+.filter-tab:hover{border-color:#185FA5;color:#185FA5}
+.filter-tab.active{background:#185FA5;color:#fff;border-color:#185FA5;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:1.25rem}
+.card{background:#fff;border:1px solid #e8ecf2;border-radius:12px;padding:1.1rem;cursor:pointer;transition:all 0.15s;position:relative}
+.card:hover{border-color:#185FA5;box-shadow:0 4px 12px rgba(24,95,165,0.12);transform:translateY(-1px)}
+.card-num{font-size:11px;color:#94a3b8;margin-bottom:5px;font-weight:500}
+.card-title{font-size:13px;font-weight:600;color:#1a1a2e;line-height:1.4}
+.card-cat{font-size:11px;margin-top:8px;padding:3px 9px;border-radius:10px;display:inline-block;font-weight:500}
+.detail-panel{background:#fff;border:1px solid #e8ecf2;border-radius:14px;padding:1.75rem;margin-top:0;box-shadow:0 2px 10px rgba(0,0,0,0.06)}
+.detail-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid #f0f4f8}
+.detail-num{width:46px;height:46px;background:#EBF4FF;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#0C447C;flex-shrink:0;border:1px solid #BFDBFE}
+.detail-title{font-size:20px;font-weight:700;color:#1a1a2e;line-height:1.3}
+.detail-cat-badge{font-size:11px;padding:3px 11px;border-radius:10px;margin-top:5px;display:inline-block;font-weight:500}
+.tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:1.5px solid #f0f4f8;overflow-x:auto}
+.tab{padding:9px 18px;font-size:13px;cursor:pointer;color:#64748b;border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:all 0.15s;white-space:nowrap;font-weight:500;user-select:none}
+.tab:hover{color:#185FA5}
+.tab.active{color:#185FA5;border-bottom-color:#185FA5;font-weight:600}
+.section{margin-bottom:1.75rem}
+.section-label{font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:9px}
+.section-body{font-size:14px;color:#334155;line-height:1.75}
+.formula-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:1.1rem;font-size:14px;color:#1a1a2e;margin-bottom:0.75rem;line-height:1.7;border-left:3px solid #185FA5}
+.formula-box strong{color:#185FA5}
+.example-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:1.1rem;font-size:13.5px;color:#1e3a5f;line-height:1.7}
+.calc-section{background:#F8FAFC;border-radius:12px;padding:1.4rem;border:1px solid #E2E8F0}
+.calc-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.calc-row label{font-size:13px;color:#475569;min-width:200px;flex-shrink:0;font-weight:500}
+.calc-row input{flex:1;min-width:120px;padding:9px 12px;border:1px solid #E2E8F0;border-radius:9px;font-size:13px;background:#fff;color:#1a1a2e;outline:none;transition:border-color 0.15s}
+.calc-row input:focus{border-color:#185FA5}
+.calc-result{background:linear-gradient(135deg,#E1F5EE,#D1FAE5);border:1px solid #9FE1CB;border-radius:12px;padding:1.25rem;margin-top:1.1rem;text-align:center}
+.calc-result .val{font-size:28px;font-weight:700;color:#0F6E56}
+.calc-result .lbl{font-size:12px;color:#1D9E75;margin-top:3px;font-weight:500}
+.calc-result .tgt{font-size:11px;color:#1D9E75;margin-top:4px;opacity:0.8}
+.proof-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:1.1rem;font-size:13.5px;color:#451a03;line-height:1.75;border-left:3px solid #F59E0B}
+.proof-list{padding-left:1.2rem;margin-top:8px}
+.proof-list li{margin-bottom:5px}
+.tag-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tag-item{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 14px}
+.tag-item .tkey{font-size:11px;color:#94a3b8;margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em}
+.tag-item .tval{color:#1a1a2e;font-weight:600;font-size:13px}
+.no-results{text-align:center;padding:2.5rem;color:#94a3b8;font-size:14px}
+.back-btn{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:#185FA5;cursor:pointer;margin-bottom:1.25rem;background:none;border:1px solid #BFDBFE;padding:7px 14px;border-radius:8px;font-weight:500;transition:all 0.15s}
+.back-btn:hover{background:#EFF6FF}
+.target-badge{display:inline-flex;align-items:center;gap:6px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:8px 14px;font-size:13px;color:#1e3a5f;font-weight:600;margin-top:4px}
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:1.5rem}
+.stat-chip{background:#fff;border:1px solid #e8ecf2;border-radius:10px;padding:8px 16px;font-size:12px;color:#475569;font-weight:500}
+.stat-chip span{font-weight:700;color:#185FA5}
+
+@media(max-width:600px){
+  .app{padding:1rem}
+  .header{padding:1.25rem}
+  .header h1{font-size:20px}
+  .grid{grid-template-columns:1fr 1fr}
+  .calc-row{flex-direction:column;align-items:flex-start}
+  .calc-row label{min-width:unset}
+  .tag-grid{grid-template-columns:1fr}
+  .tabs{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <div style="font-size:11px;opacity:0.7;margin-bottom:5px;text-transform:uppercase;letter-spacing:0.1em">Sistem Pengurusan Prestasi</div>
+      <h1>Indikator Bandar Pintar</h1>
+      <p>Tahap 2 — Penilaian & Pemantauan Prestasi Bandar</p>
+      <div class="badge-count">✦ 35 Indikator Aktif</div>
+    </div>
+    <div class="ver">
+      <div class="vlbl">Versi</div>
+      <div class="vnum">2.0</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-chip"><span>6</span> Kategori</div>
+  <div class="stat-chip"><span>35</span> Indikator</div>
+  <div class="stat-chip">Tahap <span>2</span></div>
+  <div class="stat-chip">Formula + Kalkulator + Pembuktian</div>
+</div>
+
+<div id="list-view">
+  <div class="search-bar">
+    <i class="ti ti-search"></i>
+    <input type="text" id="search" placeholder="Cari indikator mengikut nama atau nombor..." oninput="filterCards()">
+  </div>
+  <div class="filter-tabs" id="filter-tabs">
+    <div class="filter-tab active" onclick="setFilter('all',this)">Semua (35)</div>
+    <div class="filter-tab" onclick="setFilter('Pentadbiran Digital',this)">Pentadbiran Digital</div>
+    <div class="filter-tab" onclick="setFilter('Infrastruktur Pintar',this)">Infrastruktur Pintar</div>
+    <div class="filter-tab" onclick="setFilter('Persekitaran & Tenaga',this)">Persekitaran & Tenaga</div>
+    <div class="filter-tab" onclick="setFilter('Keselamatan & Sosial',this)">Keselamatan & Sosial</div>
+    <div class="filter-tab" onclick="setFilter('Sambungan Digital',this)">Sambungan Digital</div>
+    <div class="filter-tab" onclick="setFilter('Mobiliti',this)">Mobiliti</div>
+  </div>
+  <div class="grid" id="card-grid"></div>
+  <div class="no-results" id="no-results" style="display:none">Tiada indikator ditemui.</div>
+</div>
+
+<div id="detail-view" style="display:none">
+  <button class="back-btn" onclick="showList()"><i class="ti ti-arrow-left"></i> Kembali ke senarai</button>
+  <div class="detail-panel" id="detail-content"></div>
+</div>
+
+</div>
+
+<script>
+const CATEGORIES = {
+  "Pentadbiran Digital":{bg:"#EFF6FF",color:"#1e3a5f",border:"#BFDBFE"},
+  "Infrastruktur Pintar":{bg:"#E1F5EE",color:"#085041",border:"#9FE1CB"},
+  "Persekitaran & Tenaga":{bg:"#F0FDF4",color:"#14532d",border:"#BBF7D0"},
+  "Keselamatan & Sosial":{bg:"#FEF2F2",color:"#7f1d1d",border:"#FECACA"},
+  "Sambungan Digital":{bg:"#FFFBEB",color:"#451a03",border:"#FDE68A"},
+  "Mobiliti":{bg:"#FDF4FF",color:"#3b0764",border:"#E9D5FF"}
+};
+
+const indicators = [
+  {id:1,title:"City Services Requested Online",cat:"Pentadbiran Digital",
+   desc:"Indikator ini mengukur peratusan perkhidmatan bandar yang boleh dimohon secara dalam talian (online) oleh warga bandar tanpa perlu hadir secara fizikal ke pejabat.",
+   keperluan:"Pihak berkuasa tempatan perlu menyediakan portal web atau aplikasi mudah alih yang membolehkan penduduk membuat permohonan untuk pelbagai perkhidmatan bandar seperti lesen perniagaan, permit bangunan, aduan awam, dan sebagainya.",
+   kepentingan:"Meningkatkan kecekapan penyampaian perkhidmatan, mengurangkan kos operasi, memudahkan akses penduduk terutama golongan yang tidak dapat hadir ke pejabat, dan menggalakkan penggunaan teknologi digital dalam pentadbiran awam.",
+   formula:"Peratus Perkhidmatan Online = (Bilangan perkhidmatan yang tersedia secara online / Jumlah keseluruhan perkhidmatan bandar) × 100%",
+   contoh:"Jika sebuah PBT menyediakan 40 perkhidmatan daripada jumlah 50 perkhidmatan secara online:\n(40 / 50) × 100% = 80%",
+   pembuktian:"Tangkapan skrin portal perkhidmatan online, laporan statistik penggunaan sistem e-perkhidmatan, senarai perkhidmatan yang tersedia dalam portal, rekod bilangan transaksi online bulanan",
+   inputs:[{label:"Jumlah perkhidmatan tersedia online",key:"a"},{label:"Jumlah keseluruhan perkhidmatan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Perkhidmatan Online",target:"Sasaran: ≥ 70%"},
+
+  {id:2,title:"Construction Permits Through E-Submission",cat:"Pentadbiran Digital",
+   desc:"Mengukur peratusan permohonan permit pembinaan yang dikemukakan melalui sistem e-submission berbanding jumlah keseluruhan permohonan yang diterima.",
+   keperluan:"Sistem e-submission yang berfungsi sepenuhnya untuk penyerahan pelan bangunan, dokumen teknikal, dan borang permohonan secara digital dengan sokongan tandatangan digital dan pembayaran dalam talian.",
+   kepentingan:"Mempercepat proses kelulusan permit, mengurangkan penggunaan kertas, memudahkan semakan oleh pelbagai jabatan serentak, dan meningkatkan ketelusan proses kelulusan pembinaan.",
+   formula:"Peratus E-Submission = (Bilangan permohonan permit melalui e-submission / Jumlah keseluruhan permohonan permit) × 100%",
+   contoh:"Jika 75 daripada 100 permohonan permit diterima melalui e-submission:\n(75 / 100) × 100% = 75%",
+   pembuktian:"Log sistem e-submission, laporan statistik permohonan digital, rekod bilangan permohonan bulanan mengikut kaedah penyerahan, tangkapan skrin sistem OSC Online",
+   inputs:[{label:"Bilangan permohonan melalui e-submission",key:"a"},{label:"Jumlah keseluruhan permohonan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus E-Submission",target:"Sasaran: ≥ 60%"},
+
+  {id:3,title:"E-Payment To The City",cat:"Pentadbiran Digital",
+   desc:"Mengukur peratusan hasil kutipan PBT yang diterima melalui kaedah pembayaran elektronik (e-payment) daripada jumlah keseluruhan hasil yang dikutip.",
+   keperluan:"Penyediaan platform e-payment yang selamat dan mudah digunakan, merangkumi pelbagai kaedah seperti FPX, kad kredit/debit, dompet digital, dan perbankan internet.",
+   kepentingan:"Mengurangkan kos pengurusan wang tunai, meningkatkan kecekapan proses kutipan hasil, membolehkan pembayaran 24/7, mengurangkan risiko penipuan, dan memudahkan penyata kewangan.",
+   formula:"Peratus E-Payment = (Jumlah hasil yang diterima melalui e-payment / Jumlah keseluruhan hasil yang dikutip) × 100%",
+   contoh:"Jika PBT menerima RM 2,000,000 melalui e-payment daripada jumlah kutipan RM 2,500,000:\n(2,000,000 / 2,500,000) × 100% = 80%",
+   pembuktian:"Penyata kewangan yang menunjukkan kaedah kutipan hasil, laporan sistem e-payment, laporan audit kewangan, rekod transaksi bulanan mengikut kaedah pembayaran",
+   inputs:[{label:"Hasil melalui e-payment (RM)",key:"a"},{label:"Jumlah keseluruhan hasil (RM)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus E-Payment",target:"Sasaran: ≥ 75%"},
+
+  {id:4,title:"Online Booking For Sports & Public Recreation Facilities",cat:"Pentadbiran Digital",
+   desc:"Mengukur peratusan tempahan kemudahan sukan dan rekreasi awam yang dibuat secara dalam talian berbanding jumlah keseluruhan tempahan.",
+   keperluan:"Sistem tempahan dalam talian yang berfungsi untuk gelanggang sukan, taman, dewan awam, kolam renang, dan kemudahan rekreasi lain, dilengkapi dengan pembayaran dalam talian dan pengesahan automatik.",
+   kepentingan:"Memudahkan proses tempahan untuk pengguna, mengelakkan pembaziran kemudahan akibat tempahan berulang, meningkatkan kadar penggunaan kemudahan awam, dan membolehkan pengurusan yang lebih efisien.",
+   formula:"Peratus Tempahan Online = (Bilangan tempahan dibuat secara online / Jumlah keseluruhan tempahan) × 100%",
+   contoh:"Jika 200 daripada 250 tempahan dilakukan secara online:\n(200 / 250) × 100% = 80%",
+   pembuktian:"Laporan sistem tempahan online, statistik penggunaan sistem, senarai kemudahan yang tersedia dalam sistem, rekod tempahan bulanan mengikut kaedah",
+   inputs:[{label:"Bilangan tempahan secara online",key:"a"},{label:"Jumlah keseluruhan tempahan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Tempahan Online",target:"Sasaran: ≥ 60%"},
+
+  {id:5,title:"Digital Surveillance Camera",cat:"Keselamatan & Sosial",
+   desc:"Mengukur kepadatan kamera pengawasan digital (CCTV) yang dipasang dan berfungsi di kawasan awam per km² di dalam kawasan PBT.",
+   keperluan:"Pemasangan kamera CCTV berkualiti tinggi di lokasi strategik seperti persimpangan jalan, taman awam, kawasan komersial, dan kawasan yang rawan jenayah, dihubungkan ke pusat kawalan yang beroperasi 24/7.",
+   kepentingan:"Meningkatkan keselamatan awam, mengurangkan kadar jenayah, membantu siasatan jenayah, memantau aliran trafik, dan memberi ketenangan kepada penduduk.",
+   formula:"Kepadatan Kamera = Jumlah kamera CCTV berfungsi / Luas kawasan PBT (km²)",
+   contoh:"Jika terdapat 500 kamera CCTV berfungsi dalam kawasan seluas 100 km²:\n500 / 100 = 5 kamera/km²",
+   pembuktian:"Senarai inventori kamera CCTV dengan lokasi GPS, laporan penyelenggaraan kamera, laporan operasi pusat kawalan, gambar pemasangan kamera, rekod kamera yang berfungsi",
+   inputs:[{label:"Jumlah kamera CCTV berfungsi",key:"a"},{label:"Luas kawasan PBT (km²)",key:"b"}],
+   calcFn:(v)=>v.b>0?(v.a/v.b).toFixed(2)+" kamera/km²":"—",calcLabel:"Kepadatan Kamera CCTV",target:"Sasaran: ≥ 3 kamera/km²"},
+
+  {id:6,title:"Smart Street Light With Performance System",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan lampu jalan pintar (smart street light) yang dilengkapi dengan sistem pemantauan dan pengurusan prestasi berbanding jumlah keseluruhan lampu jalan.",
+   keperluan:"Pemasangan lampu jalan pintar dengan sensor, sistem kawalan jauh, pemantauan penggunaan tenaga, dan sistem pengesanan kerosakan automatik yang disambungkan ke pusat pengurusan terpadu.",
+   kepentingan:"Mengurangkan penggunaan tenaga elektrik sehingga 50%, membolehkan pengurusan pencahayaan adaptif, mengurangkan kos penyelenggaraan, dan mempercepatkan tindak balas kepada kerosakan.",
+   formula:"Peratus Lampu Jalan Pintar = (Bilangan lampu jalan pintar / Jumlah keseluruhan lampu jalan) × 100%",
+   contoh:"Jika terdapat 3,000 lampu jalan pintar daripada jumlah 10,000 lampu jalan:\n(3,000 / 10,000) × 100% = 30%",
+   pembuktian:"Senarai inventori lampu jalan mengikut jenis, laporan pengurusan sistem lampu jalan pintar, laporan penjimatan tenaga, rekod kerosakan dan pembaikan, gambar sistem pemasangan",
+   inputs:[{label:"Bilangan lampu jalan pintar",key:"a"},{label:"Jumlah keseluruhan lampu jalan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Lampu Jalan Pintar",target:"Sasaran: ≥ 25%"},
+
+  {id:7,title:"Refurbished / Newly Installed Street Lighting",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan lampu jalan yang telah dinaik taraf atau dipasang baharu menggunakan teknologi LED atau yang lebih efisien berbanding jumlah keseluruhan lampu jalan.",
+   keperluan:"Program penggantian lampu jalan lama dengan lampu LED atau teknologi lebih efisien, dengan dokumentasi lengkap termasuk lokasi, tarikh pemasangan, dan spesifikasi teknikal.",
+   kepentingan:"Mengurangkan penggunaan tenaga elektrik, meningkatkan kualiti pencahayaan, mengurangkan kos penyelenggaraan jangka panjang, dan menyumbang kepada matlamat pengurangan karbon.",
+   formula:"Peratus Lampu Jalan Baharu/Naik Taraf = (Bilangan lampu jalan baharu atau naik taraf / Jumlah keseluruhan lampu jalan) × 100%",
+   contoh:"Jika 6,000 lampu jalan telah diganti atau dipasang baharu daripada 10,000 lampu:\n(6,000 / 10,000) × 100% = 60%",
+   pembuktian:"Rekod kerja pemasangan dan naik taraf, senarai inventori mengikut jenis lampu, gambar sebelum dan selepas, laporan penjimatan tenaga, kontrak kerja pemasangan",
+   inputs:[{label:"Bilangan lampu jalan baharu/naik taraf",key:"a"},{label:"Jumlah keseluruhan lampu jalan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Lampu Jalan Naik Taraf",target:"Sasaran: ≥ 50%"},
+
+  {id:8,title:"Parking Spaces With E-Payment Systems",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan lot tempat letak kereta awam yang dilengkapi dengan sistem pembayaran elektronik berbanding jumlah keseluruhan lot tempat letak kereta awam.",
+   keperluan:"Pemasangan sistem e-payment di tempat letak kereta awam termasuk meter parkir pintar, sistem bayaran melalui aplikasi mudah alih, dan terminal pembayaran bersentuh tanpa perlu wang tunai.",
+   kepentingan:"Meningkatkan kemudahan pengguna, mengurangkan penggunaan wang tunai, memudahkan penguatkuasaan, meningkatkan kutipan hasil, dan menyumbang kepada ekosistem bandar tanpa tunai.",
+   formula:"Peratus Parkir E-Payment = (Bilangan lot parkir dengan e-payment / Jumlah keseluruhan lot parkir awam) × 100%",
+   contoh:"Jika 800 daripada 1,000 lot parkir awam ada sistem e-payment:\n(800 / 1,000) × 100% = 80%",
+   pembuktian:"Senarai inventori tempat letak kereta dengan jenis sistem pembayaran, laporan transaksi e-payment, gambar sistem pemasangan, laporan audit kemudahan parkir",
+   inputs:[{label:"Bilangan lot parkir dengan e-payment",key:"a"},{label:"Jumlah keseluruhan lot parkir awam",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Parkir E-Payment",target:"Sasaran: ≥ 70%"},
+
+  {id:9,title:"Smart Traffic Lights",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan persimpangan lampu trafik yang menggunakan sistem kawalan pintar berasaskan data masa nyata berbanding jumlah keseluruhan persimpangan lampu trafik.",
+   keperluan:"Pemasangan sistem lampu trafik pintar dengan sensor kepadatan kenderaan, kawalan masa adaptif, pengurusan berpusat, dan integrasi dengan sistem pengurusan trafik bandar.",
+   kepentingan:"Mengurangkan kesesakan lalu lintas, mempersingkat masa perjalanan, mengurangkan pelepasan karbon akibat kenderaan terbiar, dan meningkatkan keselamatan pengguna jalan raya.",
+   formula:"Peratus Lampu Trafik Pintar = (Bilangan persimpangan dengan lampu trafik pintar / Jumlah keseluruhan persimpangan lampu trafik) × 100%",
+   contoh:"Jika 60 daripada 200 persimpangan menggunakan lampu trafik pintar:\n(60 / 200) × 100% = 30%",
+   pembuktian:"Senarai lokasi lampu trafik pintar, laporan sistem pengurusan trafik, data pengurangan masa menunggu, laporan operasi pusat kawalan trafik",
+   inputs:[{label:"Bilangan persimpangan lampu trafik pintar",key:"a"},{label:"Jumlah keseluruhan persimpangan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Lampu Trafik Pintar",target:"Sasaran: ≥ 20%"},
+
+  {id:10,title:"Fast Broadband",cat:"Sambungan Digital",
+   desc:"Mengukur peratusan premis kediaman dan perniagaan dalam kawasan PBT yang mempunyai akses kepada jalur lebar berkelajuan tinggi (≥100 Mbps).",
+   keperluan:"Infrastruktur jalur lebar berkelajuan tinggi (fiber optik, 5G) yang meliputi kawasan kediaman dan perniagaan, dengan harga yang mampu milik dan kebolehpercayaan sambungan yang tinggi.",
+   kepentingan:"Menyokong ekonomi digital, membolehkan pembelajaran jarak jauh, kerja dari rumah, telemedicine, dan pelbagai perkhidmatan digital yang memerlukan sambungan berkelajuan tinggi.",
+   formula:"Peratusan Liputan Jalur Lebar Laju = (Bilangan premis dengan akses ≥100 Mbps / Jumlah keseluruhan premis) × 100%",
+   contoh:"Jika 45,000 daripada 60,000 premis mempunyai akses jalur lebar laju:\n(45,000 / 60,000) × 100% = 75%",
+   pembuktian:"Data liputan daripada pembekal perkhidmatan internet (ISP), laporan MCMC, peta liputan jalur lebar, survei kepada penduduk",
+   inputs:[{label:"Bilangan premis dengan akses ≥100 Mbps",key:"a"},{label:"Jumlah keseluruhan premis",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Liputan Jalur Lebar Laju",target:"Sasaran: ≥ 80%"},
+
+  {id:11,title:"Open Data On City Services",cat:"Pentadbiran Digital",
+   desc:"Mengukur bilangan set data perkhidmatan bandar yang tersedia secara terbuka (open data) di portal awam PBT untuk akses dan penggunaan oleh orang awam.",
+   keperluan:"Portal data terbuka yang berfungsi dengan set data berkaitan perkhidmatan bandar dalam format yang boleh dibaca mesin (CSV, JSON, API), dikemas kini secara berkala, dan dilengkapi metadata.",
+   kepentingan:"Meningkatkan ketelusan pentadbiran, mendorong inovasi oleh pihak ketiga, membolehkan analisis data oleh penyelidik, dan memperkasakan warga bandar dengan maklumat.",
+   formula:"Bilangan Set Data Terbuka = Jumlah set data perkhidmatan bandar yang tersedia di portal data terbuka PBT",
+   contoh:"Jika portal data terbuka PBT mempunyai 25 set data yang aktif dan dikemas kini:\nSkor = 25 set data",
+   pembuktian:"Pautan portal data terbuka PBT, tangkapan skrin senarai set data, log kemas kini data, statistik muat turun/penggunaan data, format data yang tersedia",
+   inputs:[{label:"Jumlah set data terbuka aktif",key:"a"}],
+   calcFn:(v)=>v.a+" set data",calcLabel:"Bilangan Set Data Terbuka",target:"Sasaran: ≥ 20 set data"},
+
+  {id:12,title:"Digital Learning Devices",cat:"Keselamatan & Sosial",
+   desc:"Mengukur nisbah bilangan peranti pembelajaran digital (tablet, komputer riba) yang disediakan oleh PBT untuk sekolah awam atau pusat komuniti berbanding bilangan pelajar atau pengguna.",
+   keperluan:"Penyediaan peranti digital kepada sekolah awam, pusat komuniti, dan perpustakaan awam dalam kawasan PBT, dilengkapi dengan akses internet dan perisian pendidikan yang sesuai.",
+   kepentingan:"Mengurangkan jurang digital dalam pendidikan, memastikan semua pelajar mempunyai akses kepada pembelajaran digital, dan menyokong transformasi pendidikan digital.",
+   formula:"Nisbah Peranti = Bilangan peranti digital yang disediakan / Bilangan pelajar atau pengguna sasaran",
+   contoh:"Jika PBT menyediakan 500 peranti untuk 2,500 pelajar:\n500 / 2,500 = 0.20 (1 peranti per 5 pelajar)",
+   pembuktian:"Rekod pembelian dan pengagihan peranti, senarai sekolah/institusi penerima, laporan penggunaan peranti, gambar penyerahan peranti",
+   inputs:[{label:"Bilangan peranti digital disediakan",key:"a"},{label:"Bilangan pelajar/pengguna sasaran",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)).toFixed(3)+" peranti/pelajar":"—",calcLabel:"Nisbah Peranti Digital",target:"Sasaran: ≥ 0.25 peranti/pelajar"},
+
+  {id:13,title:"Refurbished / Renovated Public Building",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan bangunan awam milik PBT yang telah dinaik taraf atau direnovasi dalam tempoh penilaian berbanding jumlah keseluruhan bangunan awam.",
+   keperluan:"Program naik taraf dan renovasi bangunan awam yang sistematik, meliputi kemudahan orang kurang upaya (OKU), sistem mekanikal dan elektrikal terkini, serta pematuhan kepada standard keselamatan bangunan.",
+   kepentingan:"Memastikan bangunan awam selamat dan selesa digunakan, meningkatkan imej bandar, membolehkan akses setara untuk semua golongan, dan memanjangkan jangka hayat aset PBT.",
+   formula:"Peratus Bangunan Naik Taraf = (Bilangan bangunan awam naik taraf/renovasi / Jumlah keseluruhan bangunan awam) × 100%",
+   contoh:"Jika 30 daripada 100 bangunan awam telah direnovasi dalam tempoh 3 tahun:\n(30 / 100) × 100% = 30%",
+   pembuktian:"Rekod kerja renovasi/naik taraf, gambar sebelum dan selepas, laporan jurutera, sijil layak menduduki (CF) baharu, laporan inspeksi bangunan",
+   inputs:[{label:"Bilangan bangunan awam naik taraf",key:"a"},{label:"Jumlah keseluruhan bangunan awam",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Bangunan Naik Taraf",target:"Sasaran: ≥ 25%"},
+
+  {id:14,title:"Public & Commercial Buildings Smart Energy Meter",cat:"Persekitaran & Tenaga",
+   desc:"Mengukur peratusan bangunan awam dan komersial dalam kawasan PBT yang menggunakan meter tenaga pintar (smart energy meter) berbanding jumlah keseluruhan bangunan berkaitan.",
+   keperluan:"Pemasangan meter tenaga pintar di bangunan awam dan komersial yang membolehkan pembacaan automatik, pemantauan penggunaan masa nyata, dan integrasi dengan sistem pengurusan tenaga bangunan.",
+   kepentingan:"Membolehkan pemantauan dan pengurusan penggunaan tenaga secara efektif, mengenal pasti pembaziran tenaga, menyokong sasaran kecekapan tenaga, dan memudahkan pengebilan yang tepat.",
+   formula:"Peratus Meter Tenaga Pintar = (Bilangan bangunan dengan meter tenaga pintar / Jumlah keseluruhan bangunan awam dan komersial) × 100%",
+   contoh:"Jika 400 daripada 1,000 bangunan awam dan komersial menggunakan meter tenaga pintar:\n(400 / 1,000) × 100% = 40%",
+   pembuktian:"Senarai inventori meter tenaga pintar, laporan penggunaan tenaga dari sistem pengurusan, data dari syarikat utiliti (TNB), rekod pemasangan meter",
+   inputs:[{label:"Bilangan bangunan dengan meter tenaga pintar",key:"a"},{label:"Jumlah keseluruhan bangunan awam & komersial",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Meter Tenaga Pintar",target:"Sasaran: ≥ 35%"},
+
+  {id:15,title:"Newly Built / Refurbished With Green Building Principles",cat:"Persekitaran & Tenaga",
+   desc:"Mengukur peratusan bangunan baharu atau yang dinaik taraf dalam kawasan PBT yang mematuhi prinsip bangunan hijau, mendapat pensijilan GBI, Green Mark, atau setaraf.",
+   keperluan:"Dasar dan garis panduan pembangunan bangunan hijau, insentif untuk pemaju dan pemilik bangunan, serta proses penilaian dan pensijilan bangunan hijau yang diiktiraf.",
+   kepentingan:"Mengurangkan kesan alam sekitar pembangunan, menjimatkan penggunaan tenaga dan air, meningkatkan kesejahteraan penghuni, dan menyumbang kepada matlamat pembangunan mapan bandar.",
+   formula:"Peratus Bangunan Hijau = (Bilangan bangunan baharu/naik taraf dengan prinsip hijau / Jumlah keseluruhan bangunan baharu/naik taraf) × 100%",
+   contoh:"Jika 15 daripada 50 bangunan baharu mendapat pensijilan atau mematuhi prinsip hijau:\n(15 / 50) × 100% = 30%",
+   pembuktian:"Sijil GBI atau pensijilan bangunan hijau yang diiktiraf, laporan penilaian bangunan hijau, lukisan bina yang menunjukkan ciri-ciri hijau, laporan penggunaan tenaga dan air",
+   inputs:[{label:"Bilangan bangunan baharu/naik taraf dengan prinsip hijau",key:"a"},{label:"Jumlah keseluruhan bangunan baharu/naik taraf",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Bangunan Hijau",target:"Sasaran: ≥ 25%"},
+
+  {id:16,title:"Real Time Air Quality Station",cat:"Persekitaran & Tenaga",
+   desc:"Mengukur bilangan stesen pemantauan kualiti udara masa nyata yang beroperasi per 100 km² kawasan PBT.",
+   keperluan:"Pemasangan stesen pemantauan kualiti udara automatik (AQMS) yang mengukur parameter seperti PM2.5, PM10, CO, NO2, SO2, dan O3, dengan data yang disebarkan secara masa nyata kepada orang awam.",
+   kepentingan:"Membolehkan pemantauan kualiti udara yang berterusan, memberi amaran awal kepada orang awam, menyokong dasar kawalan pencemaran, dan melindungi kesihatan masyarakat.",
+   formula:"Kepadatan Stesen = Jumlah stesen AQMS beroperasi / Luas kawasan PBT (per 100 km²)",
+   contoh:"Jika terdapat 5 stesen AQMS dalam kawasan seluas 200 km²:\n5 / 2 = 2.5 stesen per 100 km²",
+   pembuktian:"Senarai stesen AQMS dengan koordinat GPS, laporan kalibrasi stesen, pautan portal data kualiti udara, laporan operasi stesen tahunan",
+   inputs:[{label:"Jumlah stesen AQMS beroperasi",key:"a"},{label:"Luas kawasan PBT (km²)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+" stesen/100km²":"—",calcLabel:"Kepadatan Stesen AQMS",target:"Sasaran: ≥ 1 stesen/100 km²"},
+
+  {id:17,title:"Online Visit To Municipal Open Data",cat:"Pentadbiran Digital",
+   desc:"Mengukur jumlah lawatan (visits) ke portal data terbuka PBT dalam tempoh setahun, sebagai petunjuk penggunaan dan minat orang awam terhadap data yang dikongsi.",
+   keperluan:"Portal data terbuka yang mudah dinavigasi dan dicari, dengan sistem analitik web yang memantau statistik pengunjung, dan promosi aktif portal kepada orang awam.",
+   kepentingan:"Menunjukkan tahap penglibatan orang awam dengan data kerajaan, menilai keberkesanan dasar data terbuka, dan memandu penambahbaikan portal berdasarkan corak penggunaan.",
+   formula:"Jumlah Lawatan Tahunan = Jumlah lawatan ke portal data terbuka PBT dalam tempoh 12 bulan",
+   contoh:"Jika portal data terbuka menerima purata 500 lawatan sehari:\n500 × 365 = 182,500 lawatan setahun",
+   pembuktian:"Laporan analitik web (Google Analytics atau setaraf), tangkapan skrin statistik pengunjung portal, laporan bulanan penggunaan portal data terbuka",
+   inputs:[{label:"Purata lawatan harian ke portal",key:"a"},{label:"Bilangan hari dalam tempoh penilaian",key:"b"}],
+   calcFn:(v)=>v.a&&v.b?(v.a*v.b).toLocaleString()+" lawatan":"—",calcLabel:"Jumlah Lawatan Dianggarkan",target:"Sasaran: ≥ 100,000 lawatan/tahun"},
+
+  {id:18,title:"IT Infra Downtime",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan masa aktif (uptime) sistem IT kritikal PBT, atau peratusan waktu tidak beroperasi (downtime) berbanding jumlah waktu operasi setahun.",
+   keperluan:"Infrastruktur IT yang redundan dan tahan lasak, sistem pemantauan masa nyata, prosedur pemulihan bencana (disaster recovery), dan pasukan sokongan IT yang responsif.",
+   kepentingan:"Memastikan kelangsungan perkhidmatan digital kepada orang awam, melindungi data kerajaan, mengelakkan kerugian ekonomi akibat gangguan perkhidmatan, dan mempertahankan kepercayaan orang awam.",
+   formula:"Peratus Uptime = ((8,760 - Jumlah masa downtime) / 8,760) × 100%\n(Jumlah waktu operasi setahun = 8,760 jam)",
+   contoh:"Jika sistem mengalami downtime 43.8 jam dalam setahun:\n((8,760 - 43.8) / 8,760) × 100% = 99.5%",
+   pembuktian:"Log sistem IT, laporan insiden downtime, rekod tiket sokongan IT, laporan SLA dengan pembekal perkhidmatan, laporan audit IT",
+   inputs:[{label:"Jumlah masa downtime (jam/tahun)",key:"a"}],
+   calcFn:(v)=>{const t=8760;return(((t-v.a)/t)*100).toFixed(3)+"%"},calcLabel:"Peratus Uptime Sistem IT",target:"Sasaran: ≥ 99.5% uptime"},
+
+  {id:19,title:"Non-Emergency Response Time",cat:"Keselamatan & Sosial",
+   desc:"Mengukur purata masa tindak balas yang diambil oleh PBT untuk menyelesaikan aduan atau permintaan perkhidmatan bukan kecemasan yang diterima melalui sistem aduan.",
+   keperluan:"Sistem pengurusan aduan yang bersepadu, prosedur eskalasi yang jelas, sistem pengesanan status aduan masa nyata, dan pasukan respons yang mencukupi untuk menangani aduan dalam tempoh standard.",
+   kepentingan:"Meningkatkan kepuasan orang awam terhadap perkhidmatan PBT, menunjukkan kecekapan pengurusan, dan memastikan isu awam diselesaikan dalam masa yang munasabah.",
+   formula:"Purata Masa Tindak Balas = Jumlah hari untuk selesaikan semua aduan / Bilangan aduan yang diselesaikan",
+   contoh:"Jika 100 aduan diselesaikan dengan jumlah masa 350 hari kerja:\n350 / 100 = 3.5 hari kerja purata",
+   pembuktian:"Laporan sistem pengurusan aduan (CRM), statistik masa penyelesaian aduan, laporan kepuasan pelanggan, rekod aduan yang diselesaikan",
+   inputs:[{label:"Jumlah hari untuk selesaikan semua aduan",key:"a"},{label:"Bilangan aduan yang diselesaikan",key:"b"}],
+   calcFn:(v)=>v.b>0?(v.a/v.b).toFixed(1)+" hari kerja":"—",calcLabel:"Purata Masa Tindak Balas",target:"Sasaran: ≤ 5 hari kerja"},
+
+  {id:20,title:"EV Charging Station",cat:"Mobiliti",
+   desc:"Mengukur kepadatan stesen pengecasan kenderaan elektrik (EV) awam yang beroperasi per 10 km² atau bilangan stesen berbanding bilangan kenderaan EV berdaftar.",
+   keperluan:"Pemasangan stesen pengecasan EV di lokasi strategik seperti tempat letak kereta awam, pusat beli-belah, pejabat kerajaan, dan tepi jalan utama, dengan pelbagai kaedah pengecasan dan kaedah pembayaran digital.",
+   kepentingan:"Menyokong penggunaan kenderaan elektrik, mengurangkan pergantungan kepada bahan api fosil, membantu mencapai sasaran pengurangan karbon, dan memposisikan bandar sebagai hub mobiliti hijau.",
+   formula:"Kepadatan Stesen EV = Jumlah stesen pengecasan EV awam / Luas kawasan PBT (per 10 km²)",
+   contoh:"Jika terdapat 50 stesen EV dalam kawasan seluas 100 km²:\n50 / 10 = 5 stesen per 10 km²",
+   pembuktian:"Senarai inventori stesen EV dengan lokasi, laporan operasi stesen, peta lokasi stesen EV, rekod bilangan sesi pengecasan, laporan kebolehpercayaan stesen",
+   inputs:[{label:"Jumlah stesen pengecasan EV awam",key:"a"},{label:"Luas kawasan PBT (km²)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*10).toFixed(2)+" stesen/10km²":"—",calcLabel:"Kepadatan Stesen EV",target:"Sasaran: ≥ 2 stesen/10 km²"},
+
+  {id:21,title:"Houses With Smart Energy Meter",cat:"Persekitaran & Tenaga",
+   desc:"Mengukur peratusan rumah kediaman dalam kawasan PBT yang menggunakan meter tenaga pintar berbanding jumlah keseluruhan unit kediaman.",
+   keperluan:"Program pemasangan meter tenaga pintar di rumah kediaman bekerja sama dengan syarikat utiliti (TNB), dengan sokongan teknikal dan pendidikan pengguna tentang cara menggunakan data meter.",
+   kepentingan:"Membolehkan pemantauan penggunaan tenaga di peringkat isi rumah, menggalakkan kesedaran dan pengurangan penggunaan tenaga, menyokong tarif harga elektrik yang lebih adil.",
+   formula:"Peratus Meter Tenaga Pintar Kediaman = (Bilangan unit kediaman dengan meter pintar / Jumlah keseluruhan unit kediaman) × 100%",
+   contoh:"Jika 10,000 daripada 50,000 unit rumah menggunakan meter tenaga pintar:\n(10,000 / 50,000) × 100% = 20%",
+   pembuktian:"Data daripada TNB tentang pemasangan meter pintar, laporan program pemasangan, senarai kawasan dengan liputan meter pintar",
+   inputs:[{label:"Bilangan unit kediaman dengan meter pintar",key:"a"},{label:"Jumlah keseluruhan unit kediaman",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Meter Pintar Kediaman",target:"Sasaran: ≥ 15%"},
+
+  {id:22,title:"Building Accessible By Special Needs",cat:"Keselamatan & Sosial",
+   desc:"Mengukur peratusan bangunan awam dalam kawasan PBT yang menyediakan kemudahan akses untuk orang kurang upaya (OKU) berbanding jumlah keseluruhan bangunan awam.",
+   keperluan:"Penyediaan ramp, lif, tandas OKU, laluan berpandu, tempat letak kereta OKU, dan kemudahan berteknologi bantuan (assistive technology) di bangunan awam selaras dengan Akta OKU 2008 dan standard MS 1184.",
+   kepentingan:"Memastikan kesamarataan akses kepada perkhidmatan awam, mematuhi keperluan undang-undang, meningkatkan kualiti hidup golongan OKU, dan mewujudkan persekitaran bandar yang inklusif.",
+   formula:"Peratus Bangunan Mesra OKU = (Bilangan bangunan awam mesra OKU / Jumlah keseluruhan bangunan awam) × 100%",
+   contoh:"Jika 70 daripada 100 bangunan awam mempunyai kemudahan akses OKU:\n(70 / 100) × 100% = 70%",
+   pembuktian:"Laporan audit kemudahan OKU, gambar kemudahan (ramp, lif, tandas), senarai bangunan yang mematuhi standard OKU, laporan pemeriksaan berkala",
+   inputs:[{label:"Bilangan bangunan awam mesra OKU",key:"a"},{label:"Jumlah keseluruhan bangunan awam",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Bangunan Mesra OKU",target:"Sasaran: ≥ 80%"},
+
+  {id:23,title:"Budget For Special Need",cat:"Keselamatan & Sosial",
+   desc:"Mengukur peratusan belanjawan PBT yang diperuntukkan khusus untuk program, kemudahan, dan perkhidmatan yang memenuhi keperluan golongan OKU dan warga emas.",
+   keperluan:"Peruntukan belanjawan yang khusus dalam bajet tahunan PBT untuk program inklusif, pembangunan kemudahan OKU, latihan kakitangan, dan perkhidmatan sokongan bagi golongan berkeperluan khas.",
+   kepentingan:"Menunjukkan komitmen PBT terhadap inklusiviti, memastikan dana mencukupi untuk program OKU, dan membantu pengurusan program yang sistematik dan berterusan.",
+   formula:"Peratus Belanjawan Keperluan Khas = (Jumlah peruntukan untuk keperluan khas / Jumlah keseluruhan belanjawan PBT) × 100%",
+   contoh:"Jika PBT memperuntukkan RM 500,000 daripada belanjawan RM 50,000,000 untuk keperluan khas:\n(500,000 / 50,000,000) × 100% = 1.0%",
+   pembuktian:"Dokumen bajet tahunan PBT, laporan perbelanjaan, senarai program OKU yang dibiayai, laporan impak program, penyata kewangan audit",
+   inputs:[{label:"Peruntukan untuk keperluan khas (RM)",key:"a"},{label:"Jumlah belanjawan PBT (RM)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(3)+"%":"—",calcLabel:"Peratus Belanjawan Keperluan Khas",target:"Sasaran: ≥ 1.0%"},
+
+  {id:24,title:"Pedestrian Crossing With Signals",cat:"Infrastruktur Pintar",
+   desc:"Mengukur peratusan penyeberangan pejalan kaki di jalan utama yang dilengkapi dengan lampu isyarat pejalan kaki berbanding jumlah keseluruhan penyeberangan pejalan kaki.",
+   keperluan:"Pemasangan lampu isyarat pejalan kaki di semua penyeberangan di jalan utama, dengan ciri-ciri keselamatan tambahan seperti bunyi isyarat untuk orang buta dan masa isyarat yang mencukupi.",
+   kepentingan:"Meningkatkan keselamatan pejalan kaki, mengurangkan kemalangan jalan raya yang melibatkan pejalan kaki, dan menggalakkan penggunaan mod perjalanan tidak bermotor.",
+   formula:"Peratus Penyeberangan Berlampu = (Bilangan penyeberangan dengan lampu isyarat / Jumlah keseluruhan penyeberangan pejalan kaki) × 100%",
+   contoh:"Jika 120 daripada 200 penyeberangan pejalan kaki mempunyai lampu isyarat:\n(120 / 200) × 100% = 60%",
+   pembuktian:"Senarai inventori penyeberangan pejalan kaki, rekod pemasangan lampu isyarat, laporan kemalangan jalan raya yang melibatkan pejalan kaki, gambar penyeberangan",
+   inputs:[{label:"Bilangan penyeberangan dengan lampu isyarat",key:"a"},{label:"Jumlah keseluruhan penyeberangan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Penyeberangan Berlampu",target:"Sasaran: ≥ 70%"},
+
+  {id:25,title:"Budget For Bridging Digital Divide",cat:"Sambungan Digital",
+   desc:"Mengukur peratusan belanjawan PBT yang diperuntukkan untuk program merapatkan jurang digital seperti latihan literasi digital, subsidi peranti, dan penyediaan akses internet percuma.",
+   keperluan:"Program komprehensif untuk merapatkan jurang digital meliputi penyediaan kemudahan akses internet awam percuma, latihan kemahiran digital untuk golongan B40 dan warga emas, dan subsidi peranti.",
+   kepentingan:"Memastikan semua lapisan masyarakat mendapat manfaat daripada transformasi digital, mengurangkan ketidaksamarataan sosio-ekonomi yang berpunca daripada jurang digital.",
+   formula:"Peratus Belanjawan Jurang Digital = (Peruntukan program jurang digital / Jumlah belanjawan PBT) × 100%",
+   contoh:"Jika PBT memperuntukkan RM 300,000 untuk program jurang digital daripada bajet RM 30,000,000:\n(300,000 / 30,000,000) × 100% = 1.0%",
+   pembuktian:"Dokumen bajet dengan peruntukan program digital, laporan aktiviti program literasi digital, senarai lokasi WiFi awam percuma, laporan bilangan peserta latihan",
+   inputs:[{label:"Peruntukan program jurang digital (RM)",key:"a"},{label:"Jumlah belanjawan PBT (RM)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(3)+"%":"—",calcLabel:"Peratus Belanjawan Jurang Digital",target:"Sasaran: ≥ 1.0%"},
+
+  {id:26,title:"High Risk Building - Fire Certificate",cat:"Keselamatan & Sosial",
+   desc:"Mengukur peratusan bangunan berisiko tinggi dalam kawasan PBT yang memiliki sijil keselamatan bomba (fire certificate) yang sah berbanding jumlah keseluruhan bangunan berisiko tinggi.",
+   keperluan:"Sistem pemantauan dan penguatkuasaan yang sistematik untuk memastikan semua bangunan berisiko tinggi (lebih daripada 4 tingkat atau kapasiti >500 orang) mematuhi keperluan Akta Perkhidmatan Bomba 1988.",
+   kepentingan:"Melindungi nyawa dan harta daripada bahaya kebakaran, mematuhi keperluan undang-undang, dan mengurangkan risiko tragedi yang boleh berlaku akibat kecuaian keselamatan kebakaran.",
+   formula:"Peratus Sijil Bomba Sah = (Bilangan bangunan berisiko tinggi dengan sijil bomba sah / Jumlah keseluruhan bangunan berisiko tinggi) × 100%",
+   contoh:"Jika 180 daripada 200 bangunan berisiko tinggi mempunyai sijil bomba sah:\n(180 / 200) × 100% = 90%",
+   pembuktian:"Senarai bangunan berisiko tinggi dari JBPM, rekod sijil keselamatan bomba, laporan pemeriksaan JBPM, rekod penguatkuasaan",
+   inputs:[{label:"Bilangan bangunan berisiko tinggi dengan sijil bomba sah",key:"a"},{label:"Jumlah keseluruhan bangunan berisiko tinggi",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Sijil Bomba Sah",target:"Sasaran: ≥ 95%"},
+
+  {id:27,title:"Crime Index Threshold Value",cat:"Keselamatan & Sosial",
+   desc:"Mengukur indeks jenayah per 100,000 penduduk dalam kawasan PBT, merangkumi jenayah harta benda dan jenayah keganasan.",
+   keperluan:"Sistem pelaporan dan pemantauan jenayah yang komprehensif, bekerjasama rapat dengan PDRM, dan pelaksanaan program pencegahan jenayah yang berkesan.",
+   kepentingan:"Menilai keselamatan awam bandar secara objektif, membantu perancangan sumber keselamatan, menggalakkan pelaburan dan pembangunan ekonomi, dan meningkatkan kualiti hidup penduduk.",
+   formula:"Indeks Jenayah = (Jumlah jenayah yang dilaporkan / Jumlah penduduk) × 100,000",
+   contoh:"Jika 1,500 jenayah dilaporkan dalam kawasan berpenduduk 500,000:\n(1,500 / 500,000) × 100,000 = 300 jenayah per 100,000 penduduk",
+   pembuktian:"Statistik jenayah daripada PDRM, laporan tahunan keselamatan awam, data jenayah dari Balai Polis dalam kawasan PBT",
+   inputs:[{label:"Jumlah jenayah dilaporkan",key:"a"},{label:"Jumlah penduduk kawasan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100000).toFixed(1)+" jenayah/100k":"—",calcLabel:"Indeks Jenayah per 100,000 Penduduk",target:"Sasaran: ≤ 350 jenayah/100,000"},
+
+  {id:28,title:"Plastic Waste Recycled",cat:"Persekitaran & Tenaga",
+   desc:"Mengukur peratusan sisa plastik yang berjaya dikitar semula berbanding jumlah keseluruhan sisa plastik yang dihasilkan dalam kawasan PBT.",
+   keperluan:"Infrastruktur kitar semula yang mencukupi termasuk pusat kitar semula, program kutipan berasingan, kemudahan pemprosesan plastik, dan kempen kesedaran awam tentang kepentingan kitar semula.",
+   kepentingan:"Mengurangkan sisa plastik yang berakhir di tapak pelupusan, melindungi alam sekitar daripada pencemaran plastik, menggalakkan ekonomi pekeliling, dan menyumbang kepada matlamat sifar sisa.",
+   formula:"Peratus Plastik Dikitar Semula = (Berat sisa plastik dikitar semula / Jumlah berat sisa plastik) × 100%",
+   contoh:"Jika 200 tan sisa plastik dikitar semula daripada jumlah 1,000 tan sisa plastik:\n(200 / 1,000) × 100% = 20%",
+   pembuktian:"Rekod timbang sisa plastik di pusat kitar semula, laporan pemproses kitar semula berlesen, laporan berat sisa dari operator pelupusan",
+   inputs:[{label:"Berat sisa plastik dikitar semula (tan)",key:"a"},{label:"Jumlah berat sisa plastik (tan)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Plastik Dikitar Semula",target:"Sasaran: ≥ 20%"},
+
+  {id:29,title:"Waste Vehicles With System",cat:"Persekitaran & Tenaga",
+   desc:"Mengukur peratusan kenderaan pengutipan sampah yang dilengkapi dengan sistem pemantauan (GPS tracking, sensor kapasiti, atau sistem laluan optimum) berbanding jumlah keseluruhan kenderaan.",
+   keperluan:"Pemasangan sistem GPS dan pemantauan pada kenderaan pengutipan sampah, dengan platform pengurusan operasi yang membolehkan pengoptimuman laluan dan pemantauan kepatuhan jadual.",
+   kepentingan:"Meningkatkan kecekapan operasi pengutipan sampah, mengurangkan kos operasi, membolehkan tindak balas pantas kepada aduan, dan mengurangkan pelepasan karbon daripada kenderaan.",
+   formula:"Peratus Kenderaan Bersistem = (Bilangan kenderaan sampah dengan sistem / Jumlah keseluruhan kenderaan sampah) × 100%",
+   contoh:"Jika 40 daripada 50 kenderaan sampah mempunyai sistem GPS:\n(40 / 50) × 100% = 80%",
+   pembuktian:"Senarai inventori kenderaan dengan spesifikasi sistem, laporan operasi sistem GPS, tangkapan skrin platform pemantauan, rekod pengoptimuman laluan",
+   inputs:[{label:"Bilangan kenderaan sampah dengan sistem",key:"a"},{label:"Jumlah keseluruhan kenderaan sampah",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Kenderaan Bersistem",target:"Sasaran: ≥ 80%"},
+
+  {id:30,title:"White/Dead Zone On Telecom Connectivity",cat:"Sambungan Digital",
+   desc:"Mengukur peratusan kawasan dalam PBT yang masih merupakan 'white zone' atau 'dead zone' (tiada liputan telekomunikasi) berbanding jumlah keseluruhan kawasan.",
+   keperluan:"Pemetaan liputan telekomunikasi yang komprehensif, program mengatasi kawasan tanpa liputan, dan kerjasama dengan operator telekomunikasi untuk mengembangkan infrastruktur.",
+   kepentingan:"Memastikan semua kawasan mendapat akses kepada perkhidmatan telekomunikasi, mengurangkan jurang digital antara kawasan bandar dan pinggir bandar, dan menyokong transformasi digital menyeluruh.",
+   formula:"Peratus Kawasan Tanpa Liputan = (Luas kawasan tanpa liputan telecom / Jumlah luas kawasan PBT) × 100%",
+   contoh:"Jika 5 km² daripada 100 km² kawasan masih tanpa liputan:\n(5 / 100) × 100% = 5%",
+   pembuktian:"Peta liputan daripada MCMC, data liputan daripada operator telekomunikasi, laporan ukur kawasan tanpa liputan, rekod aduan sambungan dari penduduk",
+   inputs:[{label:"Luas kawasan tanpa liputan (km²)",key:"a"},{label:"Jumlah luas kawasan PBT (km²)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"% kawasan tanpa liputan":"—",calcLabel:"Peratus Kawasan Tanpa Liputan",target:"Sasaran: ≤ 5%"},
+
+  {id:31,title:"Internet Connectivity Coverage",cat:"Sambungan Digital",
+   desc:"Mengukur peratusan kawasan dalam PBT yang mempunyai liputan internet (termasuk mudah alih 4G/5G dan jalur lebar tetap) berbanding jumlah keseluruhan kawasan.",
+   keperluan:"Infrastruktur telekomunikasi yang meluas dan berkualiti dari pelbagai pembekal, dengan pemantauan liputan yang berkala dan program perluasan liputan ke kawasan yang masih belum diliputi.",
+   kepentingan:"Memastikan akses universal kepada internet untuk semua penduduk, menyokong ekonomi digital, pendidikan atas talian, dan transformasi digital keseluruhan.",
+   formula:"Peratus Liputan Internet = (Luas kawasan dengan liputan internet / Jumlah luas kawasan PBT) × 100%",
+   contoh:"Jika 95 km² daripada 100 km² kawasan mempunyai liputan internet:\n(95 / 100) × 100% = 95%",
+   pembuktian:"Peta liputan internet dari MCMC dan operator, laporan kualiti liputan, survei kepada penduduk tentang akses internet, data dari Malaysian Communications and Multimedia Commission",
+   inputs:[{label:"Luas kawasan dengan liputan internet (km²)",key:"a"},{label:"Jumlah luas kawasan PBT (km²)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(2)+"%":"—",calcLabel:"Peratus Liputan Internet",target:"Sasaran: ≥ 95%"},
+
+  {id:32,title:"Micro Mobility-Sharing Services",cat:"Mobiliti",
+   desc:"Mengukur kepadatan mod perkongsian mobiliti mikro (basikal kongsi, skuter elektrik kongsi) yang tersedia dalam kawasan PBT per km².",
+   keperluan:"Program perkongsian mobiliti mikro dengan infrastruktur stesen doking atau sistem tanpa doking, peraturan penggunaan yang jelas, dan integrasi dengan sistem pengangkutan awam.",
+   kepentingan:"Menyediakan pilihan mobiliti 'last mile' yang mampan, mengurangkan kebergantungan kepada kenderaan persendirian, mengurangkan pelepasan karbon, dan menggalakkan gaya hidup aktif.",
+   formula:"Kepadatan Mobiliti Mikro = Bilangan unit mobiliti mikro kongsi aktif / Luas kawasan perkhidmatan (km²)",
+   contoh:"Jika terdapat 300 unit basikal kongsi dalam kawasan 30 km²:\n300 / 30 = 10 unit/km²",
+   pembuktian:"Laporan operasi pengendali perkhidmatan mobiliti mikro, data penggunaan harian, peta kawasan liputan perkhidmatan, rekod bilangan perjalanan",
+   inputs:[{label:"Bilangan unit mobiliti mikro kongsi aktif",key:"a"},{label:"Luas kawasan perkhidmatan (km²)",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)).toFixed(2)+" unit/km²":"—",calcLabel:"Kepadatan Mobiliti Mikro",target:"Sasaran: ≥ 5 unit/km²"},
+
+  {id:33,title:"Real-Time Interactive Street Maps",cat:"Pentadbiran Digital",
+   desc:"Mengukur tahap ketersediaan dan kefungsian peta jalan interaktif masa nyata PBT yang boleh diakses oleh orang awam melalui web atau aplikasi mudah alih.",
+   keperluan:"Peta digital yang sentiasa dikemas kini dengan maklumat masa nyata seperti kesesakan lalu lintas, kerja jalan raya, penutupan jalan, dan titik perkhidmatan awam, dalam format yang mudah digunakan.",
+   kepentingan:"Memudahkan navigasi dan perancangan perjalanan, meningkatkan kecekapan penggunaan infrastruktur jalan, menyokong pelancongan dan perniagaan, dan memperkasa orang awam dengan maklumat terkini.",
+   formula:"Skor Peta Interaktif = Bilangan lapisan data (layers) masa nyata yang tersedia dalam peta PBT",
+   contoh:"Jika peta interaktif PBT mengandungi:\nTrafik masa nyata + Lokasi bas + Tempat letak kereta + Kemudahan awam + Kerja jalan raya = 5 lapisan data",
+   pembuktian:"Pautan portal peta interaktif PBT, tangkapan skrin peta dengan lapisan data, senarai lapisan data yang tersedia, laporan penggunaan peta, API yang tersedia untuk pembangun",
+   inputs:[{label:"Bilangan lapisan data masa nyata",key:"a"}],
+   calcFn:(v)=>v.a+" lapisan data",calcLabel:"Bilangan Lapisan Data Masa Nyata",target:"Sasaran: ≥ 5 lapisan data"},
+
+  {id:34,title:"Citizen Engaged In Planning Process",cat:"Pentadbiran Digital",
+   desc:"Mengukur peratusan penduduk yang terlibat dalam proses perancangan bandar melalui pelbagai platform penglibatan awam berbanding jumlah keseluruhan penduduk.",
+   keperluan:"Platform penglibatan awam yang pelbagai termasuk portal dalam talian, aplikasi mudah alih, mesyuarat awam, dan mekanisme maklum balas yang mudah digunakan, disertai dengan respons yang telus.",
+   kepentingan:"Memastikan keputusan perancangan bandar mencerminkan kehendak penduduk, meningkatkan penerimaan projek awam, mendorong rasa pemilikan komuniti, dan memperkukuh demokrasi tempatan.",
+   formula:"Peratus Penglibatan Awam = (Bilangan penduduk yang terlibat dalam proses perancangan / Jumlah keseluruhan penduduk) × 100%",
+   contoh:"Jika 5,000 penduduk daripada 100,000 penduduk terlibat dalam proses perancangan:\n(5,000 / 100,000) × 100% = 5%",
+   pembuktian:"Laporan penglibatan awam, rekod peserta forum awam, statistik penggunaan platform penglibatan digital, laporan pengambilan input awam, laporan Draf Rancangan Tempatan",
+   inputs:[{label:"Bilangan penduduk terlibat",key:"a"},{label:"Jumlah keseluruhan penduduk",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)*100).toFixed(3)+"%":"—",calcLabel:"Peratus Penglibatan Awam",target:"Sasaran: ≥ 3%"},
+
+  {id:35,title:"Construction Permit Approval",cat:"Pentadbiran Digital",
+   desc:"Mengukur purata masa yang diambil untuk meluluskan permohonan permit pembinaan dari tarikh penyerahan lengkap sehingga kelulusan dikeluarkan.",
+   keperluan:"Proses semakan permit yang cekap dengan garis panduan yang jelas, sistem pengesanan status permohonan, semakan serentak oleh pelbagai jabatan, dan tempoh masa kelulusan yang standard.",
+   kepentingan:"Mengurangkan kos projek akibat kelewatan kelulusan, menggalakkan pelaburan hartanah, meningkatkan kecekapan keseluruhan proses pembinaan, dan meningkatkan indeks kemudahan berurusan (ease of doing business).",
+   formula:"Purata Masa Kelulusan = Jumlah hari untuk kelulusan semua permit / Bilangan permit yang diluluskan",
+   contoh:"Jika 50 permit diluluskan dengan jumlah 1,500 hari kerja:\n1,500 / 50 = 30 hari kerja purata",
+   pembuktian:"Log sistem OSC (One Stop Centre), laporan statistik masa pemprosesan permit, rekod tarikh penyerahan dan kelulusan, laporan prestasi OSC tahunan",
+   inputs:[{label:"Jumlah hari untuk kelulusan semua permit",key:"a"},{label:"Bilangan permit yang diluluskan",key:"b"}],
+   calcFn:(v)=>v.b>0?((v.a/v.b)).toFixed(1)+" hari kerja":"—",calcLabel:"Purata Masa Kelulusan",target:"Sasaran: ≤ 30 hari kerja"}
+];
+
+let currentFilter='all', currentIndicator=null, activeTab='desc';
+
+function getCatStyle(cat){
+  const c=CATEGORIES[cat];
+  return `background:${c.bg};color:${c.color};border:1px solid ${c.border}`;
+}
+
+function renderCards(filtered){
+  const grid=document.getElementById('card-grid');
+  const noRes=document.getElementById('no-results');
+  if(!filtered.length){grid.innerHTML='';noRes.style.display='block';return;}
+  noRes.style.display='none';
+  grid.innerHTML=filtered.map(ind=>`
+    <div class="card" onclick="showDetail(${ind.id})">
+      <div class="card-num">Indikator ${String(ind.id).padStart(2,'0')}</div>
+      <div class="card-title">${ind.title}</div>
+      <div class="card-cat" style="${getCatStyle(ind.cat)}">${ind.cat}</div>
+    </div>
+  `).join('');
+}
+
+function filterCards(){
+  const q=document.getElementById('search').value.toLowerCase();
+  let filtered=indicators;
+  if(currentFilter!=='all') filtered=filtered.filter(i=>i.cat===currentFilter);
+  if(q) filtered=filtered.filter(i=>i.title.toLowerCase().includes(q)||i.cat.toLowerCase().includes(q)||String(i.id).includes(q));
+  renderCards(filtered);
+}
+
+function setFilter(cat,el){
+  currentFilter=cat;
+  document.querySelectorAll('.filter-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  filterCards();
+}
+
+function showList(){
+  document.getElementById('list-view').style.display='block';
+  document.getElementById('detail-view').style.display='none';
+  currentIndicator=null;
+  window.scrollTo(0,0);
+}
+
+function showDetail(id){
+  currentIndicator=indicators.find(i=>i.id===id);
+  activeTab='desc';
+  document.getElementById('list-view').style.display='none';
+  document.getElementById('detail-view').style.display='block';
+  renderDetail();
+  window.scrollTo(0,0);
+}
+
+function renderDetail(){
+  const ind=currentIndicator;
+  const tabs=[
+    {key:'desc',label:'Penerangan'},
+    {key:'formula',label:'Formula & Contoh'},
+    {key:'calc',label:'Kalkulator'},
+    {key:'proof',label:'Pembuktian'}
+  ];
+  const tabsHtml=tabs.map(t=>`<div class="tab ${activeTab===t.key?'active':''}" onclick="switchTab('${t.key}')">${t.label}</div>`).join('');
+
+  let content='';
+  if(activeTab==='desc'){
+    content=`
+      <div class="section">
+        <div class="section-label">Definisi / Maksud Indikator</div>
+        <div class="section-body">${ind.desc}</div>
+      </div>
+      <div class="section">
+        <div class="section-label">Keperluan</div>
+        <div class="section-body">${ind.keperluan}</div>
+      </div>
+      <div class="section">
+        <div class="section-label">Kepentingan Indikator</div>
+        <div class="section-body">${ind.kepentingan}</div>
+      </div>`;
+  } else if(activeTab==='formula'){
+    content=`
+      <div class="section">
+        <div class="section-label">Formula Pengiraan</div>
+        <div class="formula-box">${ind.formula.replace(/\n/g,'<br>')}</div>
+      </div>
+      <div class="section">
+        <div class="section-label">Contoh Pengiraan</div>
+        <div class="example-box">${ind.contoh.replace(/\n/g,'<br>')}</div>
+      </div>
+      <div class="section">
+        <div class="section-label">Sasaran / Ambang Nilai</div>
+        <div class="target-badge">🎯 ${ind.target}</div>
+      </div>`;
+  } else if(activeTab==='calc'){
+    const inputsHtml=ind.inputs.map(inp=>`
+      <div class="calc-row">
+        <label>${inp.label}</label>
+        <input type="number" id="calc_${inp.key}" placeholder="Masukkan nilai..." min="0" step="any" oninput="calcResult()">
+      </div>`).join('');
+    content=`
+      <div class="section">
+        <div class="section-label">Kalkulator Pengiraan</div>
+        <div class="calc-section">
+          ${inputsHtml}
+          <div class="calc-result">
+            <div class="val" id="calc-val">—</div>
+            <div class="lbl">${ind.calcLabel}</div>
+            <div class="tgt">${ind.target}</div>
+          </div>
+        </div>
+      </div>`;
+  } else if(activeTab==='proof'){
+    const items=ind.pembuktian.split(', ').map(p=>`<li>${p.trim()}</li>`).join('');
+    content=`
+      <div class="section">
+        <div class="section-label">Contoh Pembuktian Penilaian Indikator</div>
+        <div class="proof-box">
+          <strong>📋 Dokumen / Bukti yang Diperlukan:</strong>
+          <ul class="proof-list">${items}</ul>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">Kaedah Pengesahan</div>
+        <div class="tag-grid">
+          <div class="tag-item"><div class="tkey">Sumber Data</div><div class="tval">Rekod Dalaman PBT</div></div>
+          <div class="tag-item"><div class="tkey">Kekerapan Penilaian</div><div class="tval">Setiap Tahun</div></div>
+          <div class="tag-item"><div class="tkey">Pihak Pengesah</div><div class="tval">Jabatan Berkaitan PBT</div></div>
+          <div class="tag-item"><div class="tkey">Format Pelaporan</div><div class="tval">Laporan Bertulis + Bukti Sokongan</div></div>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('detail-content').innerHTML=`
+    <div class="detail-header">
+      <div class="detail-num">${ind.id}</div>
+      <div>
+        <div class="detail-title">${ind.title}</div>
+        <div class="detail-cat-badge" style="${getCatStyle(ind.cat)}">${ind.cat}</div>
+      </div>
+    </div>
+    <div class="tabs">${tabsHtml}</div>
+    ${content}`;
+}
+
+function switchTab(tab){
+  activeTab=tab;
+  renderDetail();
+  if(tab==='calc') setTimeout(calcResult,50);
+}
+
+function calcResult(){
+  const ind=currentIndicator;
+  if(!ind) return;
+  const vals={};
+  ind.inputs.forEach(inp=>{
+    const el=document.getElementById('calc_'+inp.key);
+    vals[inp.key]=el?parseFloat(el.value)||0:0;
+  });
+  const result=ind.calcFn(vals);
+  const el=document.getElementById('calc-val');
+  if(el) el.textContent=result;
+}
+
+renderCards(indicators);
+</script>
+</body>
+</html>
